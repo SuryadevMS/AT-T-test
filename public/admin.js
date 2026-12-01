@@ -3,12 +3,12 @@ import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signO
 import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-functions.js";
 
 const firebaseConfig = {
-  apiKey: "PASTE_YOUR_API_KEY",
-  authDomain: "PASTE_YOUR_PROJECT_ID.firebaseapp.com",
-  projectId: "PASTE_YOUR_PROJECT_ID",
-  storageBucket: "PASTE_YOUR_STORAGE_BUCKET",
-  messagingSenderId: "PASTE_YOUR_MESSAGING_SENDER_ID",
-  appId: "PASTE_YOUR_APP_ID"
+  apiKey: "AIzaSyAd23HNhS2nPuPAL2FkVHMgClKqcZv8YeI",
+  authDomain: "att-upload-test.firebaseapp.com",
+  projectId: "att-upload-test",
+  storageBucket: "att-upload-test.firebasestorage.app",
+  messagingSenderId: "117390935307",
+  appId: "1:117390935307:web:873484cdf65ecd0b988e0e"
 };
 const configured=Object.values(firebaseConfig).every(v=>v&&!v.startsWith("PASTE_"));
 const app=configured?initializeApp(firebaseConfig):null;
