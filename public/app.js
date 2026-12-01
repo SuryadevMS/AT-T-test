@@ -175,7 +175,7 @@ async function checkStatus() {
   }
 }
 
-function uploadApproved(url, fields) {
+async function uploadApproved(url, fields) {
   progressWrap.hidden = false;
 
   const bar = document.querySelector("#bar");
@@ -184,68 +184,47 @@ function uploadApproved(url, fields) {
 
   label.textContent = "Uploading approved file…";
 
-  return new Promise(resolve => {
-    const formData = new FormData();
-
-    // Add every signed policy field returned by the backend.
-    for (const [key, value] of Object.entries(fields)) {
-      formData.append(key, value);
-    }
-
-    // The file must be the final form field.
-    formData.append("file", file);
-
+  try {
     const xhr = new XMLHttpRequest();
+    const form = new FormData();
+
+    Object.entries(fields).forEach(([key, value]) => {
+      form.append(key, value);
+    });
+
+    form.append("file", file);
 
     xhr.open("POST", url);
 
-    xhr.upload.onprogress = event => {
-      if (event.lengthComputable) {
-        const progress = Math.min(
-          100,
-          Math.round((event.loaded / event.total) * 100)
-        );
-
-        bar.style.width = `${progress}%`;
-        percent.textContent = `${progress}%`;
+    xhr.upload.onprogress = e => {
+      if (e.lengthComputable) {
+        const p = Math.round(e.loaded / e.total * 100);
+        bar.style.width = p + "%";
+        percent.textContent = p + "%";
       }
     };
 
     xhr.onload = () => {
       if (xhr.status >= 200 && xhr.status < 300) {
         say("File sent. Confirming storage…", "success");
-
         pollTimer = setInterval(checkStatus, 2500);
       } else {
-        console.error(
-          "Storage upload failed:",
-          xhr.status,
-          xhr.responseText
-        );
-
-        say(
-          "Upload failed. Your approval link may have expired. Please contact the owner.",
-          "error"
-        );
-
+        say("Upload failed. Please contact the owner.", "error");
         finish();
       }
-
-      resolve();
     };
 
     xhr.onerror = () => {
-      say(
-        "Network error during upload. Please contact the owner.",
-        "error"
-      );
-
+      say("Network error during upload. Please contact the owner.", "error");
       finish();
-      resolve();
     };
 
-    xhr.send(formData);
-  });
+    xhr.send(form);
+
+  } catch (e) {
+    say(e.message || "Upload failed.", "error");
+    finish();
+  }
 }
 
 function finish() {
