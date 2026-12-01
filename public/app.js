@@ -126,7 +126,7 @@ submit.onclick = async () => {
 };
 
 async function checkStatus() {
-  if (!requestId || uploadStarted) return;
+  if (!requestId) return;
 
   try {
     const result = await call("getUploadRequestStatus")({
@@ -156,7 +156,8 @@ async function checkStatus() {
     if (
       data.status === "approved" &&
       data.uploadUrl &&
-      data.uploadFields
+      data.uploadFields &&
+      !uploadStarted
     ) {
       uploadStarted = true;
       clearInterval(pollTimer);
