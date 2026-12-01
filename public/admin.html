@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Upload approvals</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="shell admin-shell">
+    <section class="panel">
+      <div class="admin-top">
+        <div><p class="eyebrow">PRIVATE ADMIN</p><h1>Upload approvals</h1></div>
+        <button id="signIn" class="secondary small">Sign in with Google</button>
+      </div>
+      <p id="authState" class="muted">Sign in with the administrator Google account.</p>
+      <div id="dashboard" hidden>
+        <div class="quota">
+          <div><span class="muted">Daily approved upload allowance</span><strong id="quotaText">Loading…</strong></div>
+          <div class="track"><div id="quotaBar"></div></div>
+          <p id="quotaDate" class="footnote"></p>
+        </div>
+        <h2>Pending requests</h2>
+        <div id="requests" class="requests"></div>
+      </div>
+      <p id="adminMessage" class="message" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+  <script type="module" src="admin.js"></script>
+</body>
+</html>
