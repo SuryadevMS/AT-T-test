@@ -1,0 +1,54 @@
+* { box-sizing: border-box; }
+:root {
+  color-scheme: light;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #171717;
+  background: #f7f7f8;
+}
+body { margin: 0; min-width: 320px; min-height: 100vh; }
+.page {
+  min-height: 100vh; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; padding: 28px 18px;
+}
+.upload-card {
+  width: min(100%, 420px); background: #fff; border: 1px solid #e8e8eb;
+  border-radius: 18px; padding: 36px 30px 28px; text-align: center;
+  box-shadow: 0 12px 40px rgba(20, 20, 30, .045);
+}
+.cloud-icon {
+  width: 58px; height: 58px; margin: 0 auto 20px; display: grid;
+  place-items: center; border-radius: 17px; background: #f2f3f5; color: #262626;
+}
+.cloud-icon svg { width: 34px; height: 34px; }
+h1 { margin: 0; font-size: 25px; letter-spacing: -.7px; font-weight: 650; }
+.subtitle { margin: 9px 0 27px; color: #73737d; font-size: 14px; }
+button {
+  width: 100%; min-height: 48px; border: 0; border-radius: 10px;
+  font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+  transition: background .15s ease, transform .15s ease, opacity .15s ease;
+}
+button:active:not(:disabled) { transform: translateY(1px); }
+button:focus-visible { outline: 3px solid #a5b4fc; outline-offset: 3px; }
+.choose-button { color: #242424; background: #f0f0f2; }
+.choose-button:hover { background: #e8e8eb; }
+.file-name {
+  min-height: 20px; margin: 12px 0 20px; color: #777780;
+  font-size: 12px; overflow-wrap: anywhere;
+}
+.upload-button { color: white; background: #171717; }
+.upload-button:hover:not(:disabled) { background: #333; }
+.upload-button:disabled { cursor: not-allowed; opacity: .38; }
+.progress-area { margin: 0 0 18px; text-align: left; }
+.progress-meta { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; color: #555; font-size: 12px; }
+.progress-track { height: 7px; overflow: hidden; border-radius: 99px; background: #ededf0; }
+.progress-fill { width: 0; height: 100%; border-radius: inherit; background: #171717; transition: width .12s linear; }
+.status { min-height: 20px; margin: 14px 0 0; font-size: 13px; line-height: 1.5; }
+.status.success { color: #167044; }
+.status.error { color: #b42318; }
+.limit-note { margin: 13px 0 0; color: #92929a; font-size: 11px; }
+footer { margin-top: 22px; color: #9999a1; font-size: 11px; }
+[hidden] { display: none !important; }
+@media (max-width: 480px) {
+  .upload-card { padding: 30px 22px 24px; border-radius: 16px; }
+  h1 { font-size: 23px; }
+}

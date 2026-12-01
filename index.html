@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Upload a file to cloud storage.">
+  <title>File Upload</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="page">
+    <section class="upload-card" aria-labelledby="page-title">
+      <div class="cloud-icon" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none">
+          <path d="M14.5 34.5h20a8.5 8.5 0 0 0 .6-17A12 12 0 0 0 12 20a7.3 7.3 0 0 0 2.5 14.5Z" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M24 29V19m0 0-4 4m4-4 4 4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h1 id="page-title">Upload a file</h1>
+      <p class="subtitle">Choose a file to upload it securely.</p>
+
+      <input id="file-input" type="file" hidden>
+      <button id="choose-button" class="choose-button" type="button">Choose file</button>
+      <p id="file-name" class="file-name" aria-live="polite">No file selected</p>
+
+      <div id="progress-area" class="progress-area" hidden>
+        <div class="progress-meta">
+          <span id="progress-label">Uploading…</span>
+          <span id="progress-percent">0%</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-label="Upload progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-track">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <button id="upload-button" class="upload-button" type="button" disabled>Upload file</button>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+      <p class="limit-note">Maximum file size: 100 MB</p>
+    </section>
+    <footer>Files are saved to Firebase Storage.</footer>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

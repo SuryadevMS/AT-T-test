@@ -1,0 +1,12 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Public upload-only endpoint. No public reads, edits, or deletes.
+    // Firebase enforces this size limit even if someone bypasses the website UI.
+    match /uploads/{fileName} {
+      allow create: if request.resource != null
+                    && request.resource.size <= 100 * 1024 * 1024;
+      allow read, update, delete: if false;
+    }
+  }
+}
