@@ -1,8 +1,8 @@
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
-    // Public upload-only endpoint. No public reads, edits, or deletes.
-    // Firebase enforces this size limit even if someone bypasses the website UI.
+    // Anyone can CREATE a new object in uploads/ up to 100 MiB.
+    // No public reads, overwrites, metadata updates, or deletes.
     match /uploads/{fileName} {
       allow create: if request.resource != null
                     && request.resource.size <= 100 * 1024 * 1024;

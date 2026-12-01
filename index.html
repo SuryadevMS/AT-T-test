@@ -18,27 +18,19 @@
         </svg>
       </div>
       <h1 id="page-title">Upload a file</h1>
-      <p class="subtitle">Choose a file to upload it securely.</p>
-
+      <p class="subtitle">Choose a file to upload it to the cloud.</p>
       <input id="file-input" type="file" hidden>
       <button id="choose-button" class="choose-button" type="button">Choose file</button>
       <p id="file-name" class="file-name" aria-live="polite">No file selected</p>
-
       <div id="progress-area" class="progress-area" hidden>
-        <div class="progress-meta">
-          <span id="progress-label">Uploading…</span>
-          <span id="progress-percent">0%</span>
-        </div>
-        <div class="progress-track" role="progressbar" aria-label="Upload progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-track">
-          <div id="progress-fill" class="progress-fill"></div>
-        </div>
+        <div class="progress-meta"><span id="progress-label">Uploading…</span><span id="progress-percent">0%</span></div>
+        <div id="progress-track" class="progress-track" role="progressbar" aria-label="Upload progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progress-fill" class="progress-fill"></div></div>
       </div>
-
       <button id="upload-button" class="upload-button" type="button" disabled>Upload file</button>
       <p id="status" class="status" role="status" aria-live="polite"></p>
-      <p class="limit-note">Maximum file size: 100 MB</p>
+      <p class="limit-note">All file types · Maximum 100 MiB per file</p>
     </section>
-    <footer>Files are saved to Firebase Storage.</footer>
+    <footer>Files are stored in Firebase Storage.</footer>
   </main>
   <script type="module" src="app.js"></script>
 </body>

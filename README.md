@@ -1,57 +1,54 @@
-# Minimal Firebase File Upload Website
+# ATT File Upload Website
 
-A static, responsive upload page hosted on GitHub Pages. Files are uploaded directly from the browser to Firebase Storage under `uploads/`.
+A static GitHub Pages website that uploads directly from the browser to Firebase Cloud Storage.
 
-## Features
+## Current design
 
-- Works on phones, tablets, and desktop browsers
-- Any file type
-- 100 MB maximum per file (checked in the UI and enforced by Storage rules)
-- Upload progress and success/error feedback
-- Upload-only public Storage rule: no public read, update, or delete access
-- Unique object names to avoid overwriting files
+- Public, unauthenticated direct uploads
+- All file types accepted
+- 100 MiB maximum per file
+- Objects stored under `uploads/`
+- Unique object names
+- Public read, update and delete disabled
+- No gallery or download interface
 
-## 1. Create/configure Firebase
+## Important limitation: no 5 GB/day hard cap
 
-1. Open the [Firebase Console](https://console.firebase.google.com/) and select or create a project.
-2. Add a **Web app** to the project.
-3. Copy the Firebase web app configuration.
-4. Create/enable **Cloud Storage** for the project and note the bucket name.
-5. In `app.js`, replace the six `PASTE_...` values in `firebaseConfig` with your project's web configuration.
+This direct-upload design does **not** enforce a shared 5 GB/day aggregate quota. Firebase Storage rules can validate each upload's path, size and metadata, but they do not provide a shared counter across anonymous visitors. The 5 GB/day figure is only a planning target.
 
-The Firebase web config is intended to be used in browser apps. Do not put service-account JSON, Admin SDK credentials, or private keys in this repository.
+App Check can help reject requests that do not carry valid app attestation, but it is not a rate limiter, quota system, or spending cap. A public endpoint can still be abused. For a hard aggregate daily limit, a trusted backend must reserve/check quota before issuing upload permissions or proxying uploads.
 
-## 2. Set Storage security rules
+## Configure Firebase
 
-In Firebase Console, open **Storage > Rules**. Replace the rules with the contents of `storage.rules`, then publish.
+1. In Firebase Console, register a Web app.
+2. Copy its Firebase config into `app.js`.
+3. Create a Cloud Storage bucket in the intended location (Mumbai: `asia-south1`) if that location is available for your project.
+4. In Storage > Rules, publish `storage.rules`.
+5. Test with a small file before sharing the website.
 
-These rules allow anyone who can reach the bucket to create an object in `uploads/` up to 100 MiB. They do not allow public listing, reading, updating, or deleting.
+Do not put service-account JSON, Admin SDK credentials, or private keys in this repository. Firebase web config is designed for client-side use, but Storage rules are what protect the bucket.
 
-**Important:** This is an intentionally public upload endpoint. Anyone who discovers the site can upload repeatedly and potentially consume your Storage quota or generate costs. The 100 MB rule is a per-file limit, not a daily quota or rate limit. For a public production service, consider Firebase App Check, monitoring/budget alerts, and an authenticated or server-mediated upload flow if abuse becomes a concern. App Check is additional protection, not a guaranteed cost cap.
+## Enable App Check (recommended)
 
-## 3. Publish with GitHub Pages
+1. In Firebase Console, open Security > App Check.
+2. Register the web app with a supported web provider (follow the current Firebase console instructions).
+3. Add the provider's site key and initialize App Check in `app.js` before using Storage.
+4. First monitor App Check metrics. Only enforce Cloud Storage after verifying legitimate uploads are passing.
+5. Remember: App Check does not impose the 5 GB/day quota.
 
-1. Create a new GitHub repository, for example `firebase-file-upload`.
-2. Upload `index.html`, `style.css`, `app.js`, and the other project files to the repository root.
-3. Commit the changes.
-4. In the repository, open **Settings > Pages**.
-5. Under **Build and deployment**, choose **Deploy from a branch**.
-6. Select branch `main` and folder `/ (root)`, then save.
-7. Wait for GitHub Pages to publish. Your site URL will appear in the Pages settings.
+## GitHub Pages
 
-No build step is required. The Firebase SDK is loaded from Google's CDN.
+1. Upload `index.html`, `style.css`, `app.js`, and `storage.rules` to the repository root.
+2. Open repository Settings > Pages.
+3. Choose Deploy from a branch, branch `main`, folder `/ (root)`, then Save.
+4. Wait for the Pages URL to appear.
 
-## 4. Test
+`storage.rules` must be published in Firebase Console; GitHub Pages does not deploy Firebase rules.
 
-- Open the published URL on your phone and computer.
-- Upload a small test file.
-- Confirm it appears in Firebase Console > Storage > Files > `uploads`.
-- Test a file over 100 MB and confirm the page rejects it.
-- Check that an unauthorised public read is not permitted.
+## Billing protection
 
-## Notes
-
-- The app does not display a file gallery or expose download links.
-- The original filename is recorded in custom metadata; the stored object name is made unique.
-- `storage.rules` is published manually in Firebase Console; GitHub Pages does not deploy Firebase rules.
-- If your Firebase project has an authorised-domain setting for any enabled auth/App Check flows, configure your GitHub Pages domain there as needed.
+- Set a Google Cloud budget and email alerts.
+- Alerts are notifications, not automatic spending limits.
+- Monitor Storage usage and unusual upload activity.
+- Avoid sharing the public link widely until App Check is configured and tested.
+- A true hard daily quota requires a trusted backend; direct client uploads alone cannot guarantee it.
