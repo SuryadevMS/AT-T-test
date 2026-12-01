@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Request a file upload</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="shell">
+    <section class="panel">
+      <div class="mark" aria-hidden="true">↑</div>
+      <h1>Upload a file</h1>
+      <p class="muted">Submit your file for approval. It will only upload after the owner approves it.</p>
+      <input id="file" type="file" hidden>
+      <button id="choose" class="secondary">Choose file</button>
+      <p id="filename" class="filename">No file selected</p>
+      <button id="submit" disabled>Request approval</button>
+      <div id="progressWrap" class="progress-wrap" hidden>
+        <div class="progress-head"><span id="progressText">Uploading…</span><span id="percent">0%</span></div>
+        <div class="track"><div id="bar"></div></div>
+      </div>
+      <p id="message" class="message" role="status" aria-live="polite"></p>
+      <p class="footnote">All file types · Maximum 100 MiB per file</p>
+    </section>
+    <p class="footer">Uploads are reviewed by the site owner.</p>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
