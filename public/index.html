@@ -6,6 +6,14 @@
   <meta name="theme-color" content="#ffffff">
   <title>Request a file upload</title>
   <link rel="stylesheet" href="style.css">
+  <style>
+    .tools { margin-top:24px; padding-top:20px; border-top:1px solid #e5e7eb; text-align:left; }
+    .tools h2 { font-size:1rem; margin:0 0 8px; }
+    .tools p { font-size:.9rem; line-height:1.5; }
+    .tools a { display:inline-block; margin:6px 0 12px; }
+    .command { display:block; overflow-wrap:anywhere; white-space:pre-wrap; padding:12px; border-radius:8px; background:#f3f4f6; font-size:.8rem; }
+    .tools small { color:#666; }
+  </style>
 </head>
 <body>
   <main class="shell">
@@ -23,6 +31,15 @@
       </div>
       <p id="message" class="message" role="status" aria-live="polite"></p>
       <p class="footnote">All file types · Maximum 100 MiB per file</p>
+
+      <section class="tools" aria-labelledby="powershell-title">
+        <h2 id="powershell-title">Upload using PowerShell</h2>
+        <p>You can also submit a file from Windows PowerShell. Your request still requires owner approval before the file is transferred.</p>
+        <a href="upload.ps1" download>Download PowerShell uploader</a>
+        <p><strong>Or run this one-line command:</strong></p>
+        <code class="command">$p = "$env:TEMP\att-upload.ps1"; Invoke-WebRequest -Uri "https://suryadevms.github.io/AT-T-test/upload.ps1" -OutFile $p; &amp; $p</code>
+        <p><small>When prompted, enter the full file path. Maximum file size: 100 MiB.</small></p>
+      </section>
     </section>
     <p class="footer">Uploads are reviewed by the site owner.</p>
   </main>
