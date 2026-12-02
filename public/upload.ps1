@@ -19,7 +19,7 @@ function Invoke-FirebaseCallable {
 
 try {
     Write-Host "`nATT File Upload" -ForegroundColor Cyan
-    Write-Host "Approval is required before the file is uploaded. Maximum size: 100 MiB.`n"
+    Write-Host "Approval is required before upload. Maximum file size: 100 MiB.`n"
 
     if (-not $FilePath) {
         $FilePath = Read-Host "Enter the full file path (you can drag a file into this window)"
@@ -33,7 +33,6 @@ try {
         throw ("File exceeds 100 MiB. Selected size: {0:N2} MiB." -f ($file.Length / 1MB))
     }
 
-    # A fixed MIME type avoids extension-dependent mismatches with the signed policy.
     $contentType = "application/octet-stream"
     Write-Host ("File: {0} ({1:N2} MiB)" -f $file.Name, ($file.Length / 1MB))
     Write-Host "Submitting approval request..." -ForegroundColor Yellow
@@ -73,42 +72,49 @@ try {
             "approved" {
                 if ($uploadStarted) { Start-Sleep -Seconds 3; continue }
                 if (-not $status.uploadUrl -or -not $status.uploadFields) { throw "Approved, but upload details were missing." }
+
                 $uploadStarted = $true
                 Write-Host "Approved. Uploading to private Firebase Storage..." -ForegroundColor Green
 
-                Add-Type -AssemblyName System.Net.Http
-                $handler = [System.Net.Http.HttpClientHandler]::new()
-                $client = [System.Net.Http.HttpClient]::new($handler)
-                $client.Timeout = [TimeSpan]::FromMinutes(20)
-                $multipart = [System.Net.Http.MultipartFormDataContent]::new()
-                $stream = $null
-                $fileContent = $null
-                try {
-                    foreach ($property in $status.uploadFields.PSObject.Properties) {
-                        $field = [System.Net.Http.StringContent]::new([string]$property.Value)
-                        $multipart.Add($field, [string]$property.Name)
-                    }
-                    $stream = [System.IO.File]::OpenRead($file.FullName)
-                    $fileContent = [System.Net.Http.StreamContent]::new($stream)
-                    $fileContent.Headers.ContentType = [System.Net.Http.Headers.MediaTypeHeaderValue]::Parse($contentType)
-                    # GCS POST upload requires the file part to be last.
-                    $multipart.Add($fileContent, "file", $file.Name)
+                $curl = Get-Command curl.exe -ErrorAction SilentlyContinue
+                if (-not $curl) { throw "curl.exe was not found. Install or update Windows curl, then retry." }
 
-                    $response = $client.PostAsync([string]$status.uploadUrl, $multipart).GetAwaiter().GetResult()
-                    if (-not $response.IsSuccessStatusCode) {
-                        $detail = $response.Content.ReadAsStringAsync().GetAwaiter().GetResult()
-                        throw "Storage upload failed (HTTP $([int]$response.StatusCode)): $detail"
+                # Build arguments as a list: each form field is passed as one argument.
+                # --form-string prevents field values beginning with @ or < being treated as files.
+                $curlArgs = [System.Collections.Generic.List[string]]::new()
+                $curlArgs.Add("--silent")
+                $curlArgs.Add("--show-error")
+                $curlArgs.Add("--fail")
+                $curlArgs.Add("--output")
+                $responseFile = Join-Path $env:TEMP ("att-upload-response-" + [guid]::NewGuid().ToString("N") + ".xml")
+                $curlArgs.Add($responseFile)
+
+                foreach ($property in $status.uploadFields.PSObject.Properties) {
+                    $curlArgs.Add("--form-string")
+                    $curlArgs.Add(([string]$property.Name) + "=" + [string]$property.Value)
+                }
+
+                # GCS POST policy requires the file form part to be last.
+                $curlArgs.Add("--form")
+                $curlArgs.Add("file=@" + $file.FullName + ";type=" + $contentType)
+                $curlArgs.Add([string]$status.uploadUrl)
+
+                & curl.exe @curlArgs
+                $curlExit = $LASTEXITCODE
+                if ($curlExit -ne 0) {
+                    $details = ""
+                    if (Test-Path -LiteralPath $responseFile) {
+                        $details = Get-Content -LiteralPath $responseFile -Raw -ErrorAction SilentlyContinue
+                        Remove-Item -LiteralPath $responseFile -Force -ErrorAction SilentlyContinue
                     }
+                    throw "Storage upload failed (curl exit $curlExit). $details"
                 }
-                finally {
-                    if ($stream) { $stream.Dispose() }
-                    if ($fileContent) { $fileContent.Dispose() }
-                    if ($multipart) { $multipart.Dispose() }
-                    if ($client) { $client.Dispose() }
-                    if ($handler) { $handler.Dispose() }
+                if (Test-Path -LiteralPath $responseFile) {
+                    Remove-Item -LiteralPath $responseFile -Force -ErrorAction SilentlyContinue
                 }
+
                 Write-Host "File transferred. Waiting for Firebase to confirm completion..." -ForegroundColor Yellow
-                Start-Sleep -Seconds 2
+                Start-Sleep -Seconds 3
             }
             default { throw "Unexpected request status: $($status.status)" }
         }
